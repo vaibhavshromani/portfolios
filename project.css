@@ -1,0 +1,1080 @@
+/* =========================================
+1. GLOBAL SETTINGS
+========================================= */
+
+:root {
+    --bg: #f1f1e8;
+    --surface: rgba(232, 236, 236, 0.973);
+    --surface-hover: rgba(5, 5, 4, 0.065);
+    --fg: #050504;
+    --ink-soft: #050504;
+    --dim: #050504;
+    --line: rgba(183, 19, 216, 0.781);
+    --line-strong: #050504;
+    --accent: #050504;
+    --pill-bg: #050504;
+    --pill-fg: #EEEEB5;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: #050504;
+    font-family: 'Space Mono', monospace;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* =========================================
+2. NAVIGATION BAR & FULLSCREEN MENU
+========================================= */
+
+#nav {
+    position:fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 4vw 18px;
+
+   
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+   
+
+    transition:
+        padding 0.35s ease,
+        background 0.35s ease,
+        border-color 0.35s ease;
+}
+
+#nav.s {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: 12px;
+    background:hidden;
+   ;
+}
+
+#nav > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#nav .rg {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#nav .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid #050504;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+
+    font: 700 11px 'Space Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease;
+}
+
+#nav .pill:hover {
+    background: transparent;
+    color: #050504;
+    transform: translateY(-1px);
+}
+
+#nav .pill b {
+    font-weight: 700;
+}
+
+#nav .round {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #050504;
+    display: inline-grid;
+    place-items: center;
+    font-size: 14px;
+    color: #050504;
+    background: var(--surface);
+    transition: transform 0.45s ease;
+}
+
+#nav > div:first-child:hover .round {
+    transform: rotate(90deg);
+}
+
+#nav .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+}
+
+/* Fullscreen Menu Overlay */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+
+    background: #f1f1e8;
+    color: #000000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-12px);
+
+    transition:
+        opacity 0.35s ease,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.35s ease;
+}
+
+.menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.menu a {
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: clamp(36px, 7vw, 76px);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #080807;
+    line-height: 1.15;
+    transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.menu a:hover {
+    color: #ffffff;
+    transform: translateX(8px);
+}
+
+/* =========================================
+3. PROJECT SECTION & HEADINGS
+========================================= */
+
+#work {
+    width: 100%;
+    padding: 130px 0 36px;
+}
+
+.label {
+    text-align: center;
+    font-size: clamp(11px, 1vw, 12px);
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #050504;
+    padding-top: 96px;
+    margin-bottom: 44px;
+}
+
+.label h1 {
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: #050504;
+}
+
+#work .project {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 4vw;
+    margin-bottom: 110px;
+}
+
+/* =========================================
+4. PROJECT CARDS
+========================================= */
+
+#work .project .card {
+    width: min(1100px, 92vw) !important;
+    height: auto !important;
+    aspect-ratio: 1100 / 690;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    background: #050504;
+    border: 1px solid #050504;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(5, 5, 4, 0.08);
+
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#work .project .card:hover {
+    transform: translateY(-6px);
+    border-color: #050504;
+    box-shadow: 0 26px 60px rgba(5, 5, 4, 0.18);
+}
+
+/* =========================================
+5. PROJECT IMAGES
+========================================= */
+
+#work .card .art {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+#work .card .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+
+    transition:
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.45s ease;
+}
+
+#work .card:hover .art img {
+    transform: scale(1.04);
+    filter: brightness(0.84);
+}
+
+#work .card .art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(5, 5, 4, 0.82) 0%,
+        rgba(5, 5, 4, 0.25) 45%,
+        transparent 75%
+    );
+    pointer-events: none;
+}
+
+/* =========================================
+6. PROJECT TITLES & OVERLAY CAPTION
+========================================= */
+
+#work .card .cap {
+    position: absolute;
+    left: 36px;
+    right: 36px;
+    bottom: 32px;
+    z-index: 2;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 18px;
+}
+
+#work .card .cap small,
+#work .card .cap b,
+#work .card .cap span {
+    display: inline-block;
+}
+
+#work .card .cap small {
+    color: rgba(238, 238, 181, 0.85);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    width: 100%;
+}
+
+#work .card .cap b {
+    color: #ffffff;
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: clamp(30px, 5vw, 56px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: 0.05em;
+}
+
+#work .card .cap .view-text {
+    color: rgba(238, 238, 181, 0.9);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(238, 238, 181, 0.35);
+    padding-bottom: 3px;
+    transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+#work .card:hover .cap .view-text {
+    color: #ffffff;
+    border-color: #ffffff;
+    transform: translateX(3px);
+}
+
+/* =========================================
+7. PROJECT BRIEF & CONCEPT
+========================================= */
+
+.doc {
+    width: min(1100px, 92vw);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin: 46px auto 22px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #050504;
+}
+
+.doc h5 {
+    font: 700 11px 'Space Mono', monospace;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #050504;
+    margin-bottom: 10px;
+}
+
+.doc p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #050504;
+}
+
+/* =========================================
+8. PROJECT FACTS STRIP
+========================================= */
+
+.facts {
+    width: min(1100px, 92vw);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid #050504;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.facts div {
+    padding: 14px 16px;
+    border-right: 1px solid #050504;
+    transition: background 0.25s ease;
+}
+
+.facts div:hover {
+    background: var(--surface-hover);
+}
+
+.facts div:last-child {
+    border-right: 0;
+}
+
+.facts small {
+    display: block;
+    font: 400 10px 'Space Mono', monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #050504;
+    margin-bottom: 4px;
+}
+
+.facts b {
+    display: block;
+    font: 700 13px 'Space Mono', monospace;
+    line-height: 1.55;
+    color: #050504;
+}
+
+/* =========================================
+9. EXPANDABLE IMAGE GALLERY
+========================================= */
+
+.gallery {
+    width: min(1000px, 94vw) !important;
+    margin: 28px auto 0;
+    display: none;
+    grid-template-columns: 1fr;
+    opacity: 0;
+    transform: translateY(18px);
+
+    transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery.open {
+    display: grid;
+    opacity: 1;
+    transform: translateY(0);
+    margin-bottom: 16px;
+}
+
+.gallery img {
+    width: 100%;
+    height: auto !important;
+    max-height: 78vh;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: #050504;
+    border: 1px solid #050504;
+    border-radius: 6px;
+    display: none;
+    cursor: zoom-in;
+}
+
+.gallery img.active {
+    display: block;
+    animation: imageReveal 0.4s ease;
+}
+
+@keyframes imageReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* =========================================
+10. SLIDE CAPTIONS
+========================================= */
+
+.slide-cap {
+    margin-top: 16px;
+    font: 400 12px 'Space Mono', monospace;
+    color: #050504;
+    text-align: center;
+    letter-spacing: 0.04em;
+    max-width: 780px;
+    padding: 0 12px;
+}
+
+.slide-cap b {
+    color: #050504;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+/* =========================================
+11. STAGE FILTER CHIPS
+========================================= */
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    max-width: 900px;
+    padding: 0 12px;
+}
+
+.chip {
+    background: transparent;
+    color: #050504;
+    border: 1px solid #050504;
+    border-radius: 999px;
+    padding: 7px 14px;
+
+    font: 400 11px 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s ease;
+}
+
+.chip:hover {
+    background: var(--surface-hover);
+    border-color: #050504;
+    color: #050504;
+    transform: translateY(-1px);
+}
+
+.chip.on {
+    background: #050504;
+    color: #EEEEB5;
+    border-color: #050504;
+    font-weight: 700;
+}
+
+/* =========================================
+12. SLIDESHOW CONTROLS
+========================================= */
+
+.slide-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin-top: 22px;
+}
+
+.slide-controls button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #050504;
+    border-radius: 50%;
+
+    background: var(--surface);
+    color: #050504;
+    font-size: 18px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.slide-controls button:hover {
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    border-color: var(--pill-bg);
+    transform: scale(1.06);
+}
+
+.slide-count {
+    color: #050504;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    min-width: 72px;
+    text-align: center;
+}
+
+/* =========================================
+13. CONTACT / CTA BUTTON
+========================================= */
+
+.moreWrap {
+    text-align: center;
+    margin: 56px auto 24px;
+}
+
+.more {
+    display: inline-block;
+    border: 1px solid #050504;
+    border-radius: 999px;
+    padding: 15px 28px;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+
+    color: #050504;
+    background: transparent;
+    text-decoration: none;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.more:hover {
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    border-color: var(--pill-bg);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+14. LIGHTBOX OVERLAY
+========================================= */
+
+.lb {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+
+    background: rgba(5, 5, 4, 0.95);
+    backdrop-filter: blur(6px);
+
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+    cursor: zoom-out;
+}
+
+.lb.on {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.lb img {
+    max-width: 96vw;
+    max-height: 84vh;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.lb p {
+    color: #EEEEB5;
+    font: 12px 'Space Mono', monospace;
+    letter-spacing: 0.08em;
+    margin-top: 14px;
+    text-align: center;
+}
+
+.lbx {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+
+    background: rgba(238, 238, 181, 0.12);
+    border: 1px solid rgba(238, 238, 181, 0.3);
+    color: #ffffff;
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lbx:hover {
+    background: #EEEEB5;
+    color: #050504;
+}
+
+/* =========================================
+15. SKILLS STRIP
+========================================= */
+
+.clients {
+    border-block: 1px solid #050504;
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.clients div {
+    flex: 1 0 190px;
+    padding: 30px 16px;
+    text-align: center;
+    font: 700 15px 'Space Mono', monospace;
+    letter-spacing: 0.06em;
+    color: #050504;
+    border-right: 1px solid #050504;
+    transform: skewX(-10deg);
+    transition: background 0.25s ease;
+}
+
+.clients div:hover {
+    background: var(--surface-hover);
+}
+
+.clients div:last-child {
+    border-right: 0;
+}
+
+.clients div b {
+    display: inline-block;
+    transform: skewX(10deg);
+}
+
+/* =========================================
+16. TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    #work .project {
+        margin-bottom: 84px;
+    }
+
+    .doc {
+        gap: 26px;
+        margin-top: 32px;
+    }
+
+    .facts div {
+        padding: 14px;
+    }
+
+    .clients div {
+        flex: 1 0 150px;
+        font-size: 13.5px;
+    }
+}
+
+/* =========================================
+17. MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+    #nav {
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 5vw 14px;
+    }
+
+    #nav .pill {
+        padding: 10px 16px;
+        font-size: 12px;
+    }
+
+    #nav .round {
+        display: none;
+    }
+
+    nav .nl {
+        display: none !important;
+    }
+
+    #work {
+        padding: 105px 0 24px;
+    }
+
+    #work .project {
+        padding: 0 5vw;
+        margin-bottom: 68px;
+    }
+
+    #work .project .card {
+        width: 100% !important;
+        aspect-ratio: 4 / 3;
+        border-radius: 8px;
+    }
+
+    #work .card .cap {
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        gap: 6px;
+    }
+
+    #work .card .cap b {
+        font-size: clamp(24px, 7vw, 36px);
+    }
+
+    #work .card .cap small,
+    #work .card .cap .view-text {
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+    }
+
+    .doc {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        margin-top: 28px;
+        padding-bottom: 20px;
+    }
+
+    .doc p {
+        font-size: 13px;
+        line-height: 1.75;
+    }
+
+    .facts {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .facts div {
+        padding: 13px 14px;
+        border-right: 1px solid #050504;
+        border-bottom: 1px solid #050504;
+    }
+
+    .facts div:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .facts div:nth-last-child(-n+2) {
+        border-bottom: 0;
+    }
+
+    .gallery {
+        width: 100% !important;
+        margin-top: 22px;
+    }
+
+    .gallery img {
+        max-height: 60vh;
+        aspect-ratio: 4 / 3;
+        border-radius: 8px;
+    }
+
+    .slide-controls {
+        gap: 18px;
+        margin-top: 18px;
+    }
+
+    .slide-controls button {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+    .chips {
+        gap: 6px;
+    }
+
+    .chip {
+        padding: 7px 12px;
+        font-size: 10px;
+    }
+
+    .label {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        padding-top: 64px;
+        margin-bottom: 28px;
+    }
+
+    .moreWrap {
+        margin: 36px auto 16px;
+    }
+
+    .clients div {
+        flex: 1 0 130px;
+        padding: 22px 10px;
+        font-size: 12px;
+        transform: none;
+    }
+
+    .clients div b {
+        transform: none;
+    }
+}
+
+/* =========================================
+18. ACCESSIBILITY & REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* FOOTER: black ground, gradient, black drip, crosshair, physics keycaps */
+.ft {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #f1f1e8;
+    color: #050504;
+    padding: 140px 24px 90px;
+    text-align: left;
+}
+
+.ft::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 52%, #e9a0f0 84%, #d688d4);
+    animation: hue 14s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes hue {
+    to { filter: hue-rotate(360deg); }
+}
+
+.wave {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 100%;
+    height: 110px;
+    transform-origin: top;
+    animation: drip 5s ease-in-out infinite alternate;
+}
+
+@keyframes drip {
+    from { transform: scaleY(.6); }
+    to { transform: scaleY(1.15); }
+}
+
+.lx, .ly {
+    position: absolute;
+    background: #000000;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.lx { top: 0; bottom: 0; width: 1px; left: var(--cx, 50%); }
+.ly { left: 0; right: 0; height: 1px; top: var(--cy, 40%); }
+
+.plus {
+    position: absolute;
+    left: var(--cx, 50%);
+    top: var(--cy, 40%);
+    transform: translate(-50%, -50%);
+    font: 400 22px 'Space Mono';
+    color: #050504;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.xy {
+    position: absolute;
+    right: 24px;
+    top: 90px;
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: #050504;
+    z-index: 1;
+}
+
+.ft h2 {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(50px, 11vw, 170px);
+    line-height: .92;
+    color: #050504;
+}
+
+.tag {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(18px, 2.2vw, 28px);
+    margin: 18px 0 40px;
+    color: #050504;
+}
+
+.cols {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px 56px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    max-width: 420px;
+    color: #88885c;
+}
+
+.cols b { font-weight: 700; color: #000000; }
+.cols a { display: block; color: #000000; text-decoration: none; margin-bottom: 3px; }
+.cols a:hover { text-decoration: underline; }
+
+.bot {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #000000;
+    z-index: 1;
+}
+
+#caps {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.kc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    border-radius: 16%;
+    will-change: transform;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,.25), inset 0 4px 0 rgba(255,255,255,.35), 0 14px 24px rgba(0,0,0,.35);
+}
+
+.kc.k { background: linear-gradient(145deg, #971818, #050504); color: #ffffff; }
+.kc.w { background: linear-gradient(145deg, #ffffff, #EEEEB5); color: #050504; }
+.kc.r { background: linear-gradient(145deg, #ff6a5a, #d71a12); color: #050504; }
+
+@media(max-width: 640px) {
+    .round { display: none; }
+    .ticker .loc { display: none; }
+    .word { font-size: 19vw; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .hero h1 span i { transform: none; }
+    u::after { transform: none; }
+}
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
