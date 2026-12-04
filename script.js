@@ -1,3 +1,307 @@
+// hero
+
+
+
+
+
+  (function () {
+    // ============================================================
+    // 1. ADD YOUR IMAGE PATHS OR FILENAMES HERE
+    // ============================================================
+    // Example for folder inside portfolio-main:
+    //   "rotate_image/look1.jpeg" or "../rotate_image/look1.png"
+    const IMAGE_LIST = [
+      "rotate_image/a.jpeg",
+      "rotate_image/b.jpeg",
+      "rotate_image/c.jpeg",
+      "rotate_image/d.jpeg",
+      "rotate_image/e.jpeg",
+      "rotate_image/f.jpeg",
+      "rotate_image/g.jpeg",
+      "rotate_image/h.jpeg",
+      "rotate_image/i.jpeg",
+      "rotate_image/j.jpeg",
+      "rotate_image/k.jpeg",
+      "rotate_image/l.jpeg",
+      "rotate_image/m.jpeg",
+      "rotate_image/n.jpeg",
+      "rotate_image/o.jpeg",
+      "rotate_image/p.jpeg",
+      "rotate_image/q.jpeg",
+      "rotate_image/r.jpeg",
+      "rotate_image/s.jpeg",
+      "rotate_image/t.jpeg"
+    ];
+
+    const totalBoxes = 21;
+    const ringRelativeSize = 0.72;
+    const boxSizeMin = 85;
+    const boxSizeMax = 85;
+    const backgroundFit = "contain";
+    const scaleDurationMs = 1800;
+    const maxRotationDeg = 360;
+
+    const sectionEl = document.getElementById("ring-section");
+    const ringEl = document.getElementById("ring");
+    if (!sectionEl || !ringEl) return;
+
+    // Fallback SVG data URI if a file path does not exist yet
+    function makeFallbackDataUri(label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+        <rect width="300" height="300" fill="#1c1624"/>
+        <circle cx="150" cy="150" r="95" fill="none" stroke="#8c6452" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="150" y="158" text-anchor="middle" fill="#f3f1ed" font-family="Georgia, serif" font-size="24">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // Collect sources from IMAGE_LIST, or from any <img class="ring-source"> inside #ring-section
+    const domSources = Array.from(sectionEl.querySelectorAll("img.ring-source"))
+      .map((el) => el.getAttribute("src"))
+      .filter(Boolean);
+
+    const sources = IMAGE_LIST.length > 0 ? IMAGE_LIST : domSources;
+    const uniqueCount = sources.length > 0 ? sources.length : totalBoxes;
+
+    function resolveSource(index) {
+      if (sources.length === 0) {
+        return makeFallbackDataUri(`0${index + 1}`);
+      }
+      return sources[index % uniqueCount];
+    }
+
+    function getRingDiameter() {
+      const minSide = Math.min(
+        sectionEl.clientWidth || window.innerWidth,
+        sectionEl.clientHeight || window.innerHeight
+      );
+      return minSide * ringRelativeSize;
+    }
+
+    function getBoxSize() {
+      const vw = sectionEl.clientWidth || window.innerWidth;
+      return Math.min(boxSizeMax, Math.max(boxSizeMin, vw * 0.03));
+    }
+
+    const boxes = [];
+    const angleStep = 360 / totalBoxes;
+
+    function positionBoxes() {
+      const radius = getRingDiameter() / 2;
+      const boxSize = getBoxSize();
+
+      boxes.forEach((box, idx) => {
+        const angle = idx * angleStep;
+        box.style.transform = `rotate(${angle}deg) translate(${radius}px) rotate(-${angle}deg)`;
+        box.style.width = `${boxSize}px`;
+        box.style.height = `${boxSize}px`;
+        box.style.marginLeft = `-${boxSize / 2}px`;
+        box.style.marginTop = `-${boxSize / 2}px`;
+      });
+
+      const diameter = getRingDiameter();
+      ringEl.style.width = `${diameter}px`;
+      ringEl.style.height = `${diameter}px`;
+    }
+
+    for (let i = 0; i < totalBoxes; i++) {
+      const box = document.createElement("div");
+      box.className = "box";
+
+      const img = document.createElement("img");
+      const fallbackSrc = makeFallbackDataUri(`0${(i % Math.max(1, uniqueCount)) + 1}`);
+      img.src = resolveSource(i);
+      img.alt = `Ring item ${i + 1}`;
+      img.dataset.fallback = fallbackSrc;
+
+      // If the file path is wrong or missing, swap to the fallback instead of showing a broken icon
+      img.addEventListener("error", () => {
+        if (img.src !== img.dataset.fallback) {
+          img.src = img.dataset.fallback;
+          if (box.classList.contains("active")) {
+            currentBgImage = null;
+            updateTopImageAndBackground();
+          }
+        }
+      });
+
+      box.appendChild(img);
+      ringEl.appendChild(box);
+      boxes.push(box);
+    }
+
+    positionBoxes();
+    window.addEventListener("resize", () => {
+      positionBoxes();
+      setTimeout(updateTopImageAndBackground, 50);
+    });
+
+    let currentScale = 0.2;
+    const targetScale = 1.0;
+    const scaleStartTime = performance.now();
+    let currentRotation = 0;
+    let targetRotation = 0;
+
+    function updateRingTransform() {
+      ringEl.style.transform = `rotate(${currentRotation}deg) scale(${currentScale})`;
+    }
+
+    function animateScale(now) {
+      const elapsed = now - scaleStartTime;
+      const progress = Math.min(1, elapsed / scaleDurationMs);
+      const easeOut = 1 - Math.pow(1 - progress, 3);
+      currentScale = 0.2 + (targetScale - 0.2) * easeOut;
+      updateRingTransform();
+      if (progress < 1) {
+        requestAnimationFrame(animateScale);
+      } else {
+        currentScale = targetScale;
+        updateRingTransform();
+      }
+    }
+
+    setTimeout(() => {
+      requestAnimationFrame(animateScale);
+    }, 50);
+
+    function handlePointerMove(clientX, width) {
+      const x = clientX / Math.max(1, width);
+      targetRotation = (x - 0.5) * maxRotationDeg;
+    }
+
+    sectionEl.addEventListener("mousemove", (e) => {
+      const rect = sectionEl.getBoundingClientRect();
+      handlePointerMove(e.clientX - rect.left, rect.width);
+    });
+
+    sectionEl.addEventListener("touchmove", (e) => {
+      if (e.touches.length) {
+        const rect = sectionEl.getBoundingClientRect();
+        handlePointerMove(e.touches[0].clientX - rect.left, rect.width);
+      }
+    }, { passive: true });
+
+    let currentBgImage = null;
+
+    function updateTopImageAndBackground() {
+      let topBox = null;
+      let minY = Infinity;
+
+      for (const box of boxes) {
+        const rect = box.getBoundingClientRect();
+        if (rect.top < minY) {
+          minY = rect.top;
+          topBox = box;
+        }
+      }
+
+      if (!topBox) return;
+
+      boxes.forEach((b) => b.classList.remove("active"));
+      topBox.classList.add("active");
+
+      const imgElement = topBox.querySelector("img");
+      if (imgElement && imgElement.src && currentBgImage !== imgElement.src) {
+        currentBgImage = imgElement.src;
+        sectionEl.style.backgroundImage = `url("${currentBgImage}")`;
+        sectionEl.style.backgroundSize = backgroundFit;
+        sectionEl.style.backgroundPosition = "center center";
+        sectionEl.style.backgroundRepeat = "no-repeat";
+      }
+    }
+
+    function animateRing() {
+      currentRotation += (targetRotation - currentRotation) * 0.12;
+      updateRingTransform();
+      updateTopImageAndBackground();
+      requestAnimationFrame(animateRing);
+    }
+
+    requestAnimationFrame(animateRing);
+    setTimeout(updateTopImageAndBackground, 200);
+  })();
+
+
+
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const slides = document.querySelectorAll(".slide");
+  const dots = document.querySelectorAll(".dot");
+  const prevBtn = document.querySelector(".prev");
+  const nextBtn = document.querySelector(".next");
+  const slideshow = document.getElementById("slideshow");
+
+  let currentIndex = 0;
+  let slideInterval;
+  const intervalTime = 2000; // Auto-slide every 4 seconds
+
+  function showSlide(index) {
+    // Wrap around if index goes out of bounds
+    if (index >= slides.length) currentIndex = 0;
+    else if (index < 0) currentIndex = slides.length - 1;
+    else currentIndex = index;
+
+    // Remove active classes
+    slides.forEach(slide => slide.classList.remove("active"));
+    dots.forEach(dot => dot.classList.remove("active"));
+
+    // Add active class to current slide and dot
+    slides[currentIndex].classList.add("active");
+    dots[currentIndex].classList.add("active");
+  }
+
+  function nextSlide() {
+    showSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    showSlide(currentIndex - 1);
+  }
+
+  // Auto-play functions
+  function startAutoSlide() {
+    slideInterval = setInterval(nextSlide, intervalTime);
+  }
+
+  function stopAutoSlide() {
+    clearInterval(slideInterval);
+  }
+
+  // Event Listeners
+  nextBtn.addEventListener("click", () => {
+    nextSlide();
+    stopAutoSlide();
+    startAutoSlide();
+  });
+
+  prevBtn.addEventListener("click", () => {
+    prevSlide();
+    stopAutoSlide();
+    startAutoSlide();
+  });
+
+  dots.forEach(dot => {
+    dot.addEventListener("click", (e) => {
+      const index = parseInt(e.target.getAttribute("data-index"));
+      showSlide(index);
+      stopAutoSlide();
+      startAutoSlide();
+    });
+  });
+
+  // Pause auto-play on mouse hover
+  slideshow.addEventListener("mouseenter", stopAutoSlide);
+  slideshow.addEventListener("mouseleave", startAutoSlide);
+
+  // Initialize first slide and start timer
+  showSlide(currentIndex);
+  startAutoSlide();
+});
 // ticker + clock
 const words = ['Embroidery', 'TYE-DYE', 'Batik', 'Haute-Couture', 'Tapestry'];
 const mq = document.getElementById('mq');
